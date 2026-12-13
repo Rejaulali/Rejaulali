@@ -551,6 +551,34 @@ body.editing {padding-right:380px}
 @media(max-width:1100px) {body.editing {padding-right:0;padding-bottom:65vh}.editor {top:auto;max-height:55vh}}
 @media(max-width:600px) {.section {padding:calc(var(--section-space)*.71) 0}.portrait-frame {width:220px}}
 
+
+.site-edit-shortcut{position:fixed;right:16px;bottom:16px;z-index:999;background:var(--teal);color:#fff;padding:9px 14px;border-radius:999px;text-decoration:none;font-size:12px;font-weight:700;box-shadow:var(--shadow)}
+/* Literature notes, community discussion and contact form */
+.literature {background:#f1f7f6}
+.notes-toolbar {display:flex;justify-content:space-between;align-items:center;gap:16px;margin:22px 0}
+.notes-count,.note-date {font-size:13px;color:var(--muted)}
+.notes-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.note-card,.note-empty,.community-panel,.message-panel {background:#fff;border:1px solid var(--line);border-radius:var(--card-radius,15px);padding:24px;box-shadow:var(--shadow)}
+.note-card h3 {margin:8px 0 10px;font-size:21px}
+.note-card p {white-space:pre-wrap}
+.note-tags {font-size:12px;color:var(--teal);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.note-reference {display:inline-block;color:var(--teal);font-weight:600;margin-top:8px}
+.note-empty {grid-column:1/-1}
+.community-panel {margin-top:28px}
+.community-panel h3 {font-size:24px;margin:8px 0}
+.integration-note,.form-help {font-size:13px;color:var(--muted);background:#f4f8f7;padding:14px;border-radius:9px}
+.message-panel {margin:24px 0}
+.message-panel form {display:grid;gap:9px;margin-top:16px}
+.message-panel label,.editor label {font-weight:650}
+.message-panel input,.message-panel select,.message-panel textarea,.editor textarea {width:100%;padding:12px;border:1px solid #cbd9d8;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+.message-panel textarea,.editor textarea {resize:vertical}
+.message-panel button {justify-self:start;border:0;cursor:pointer}
+.editor-divider {height:1px;background:var(--line);margin:22px 0}
+.editor h3 {margin:16px 0 6px}
+.editor textarea {margin-bottom:4px}
+body.editing .literature {outline:1px dashed transparent}
+@media(max-width:700px){.notes-grid{grid-template-columns:1fr}.notes-toolbar{align-items:flex-start;flex-direction:column}}
+
   </style>
  </head>
  <body class="">
@@ -579,6 +607,9 @@ body.editing {padding-right:380px}
      </a>
      <a href="#publications" class="">
       Publications
+     </a>
+     <a href="#literature-notes">
+      Literature notes
      </a>
      <a href="#gallery" class="">
       Gallery
@@ -886,6 +917,32 @@ body.editing {padding-right:380px}
      </p>
     </div>
    </section>
+
+   <section class="section literature" id="literature-notes">
+    <div class="wrap">
+     <div class="intro reveal">
+      <div class="eyebrow">04 / Open science conversations</div>
+      <h2>Literature notes &amp; interesting facts</h2>
+      <p>Short reflections from my literature-review journey: surprising results, useful mechanisms, questions worth discussing and ideas connecting materials, devices and neuromorphic systems.</p>
+     </div>
+     <div class="notes-toolbar">
+      <span class="notes-count" id="notes-count">0 notes</span>
+      <a class="btn secondary" href="#community-discussion">Join the discussion ↓</a>
+     </div>
+     <div class="notes-grid" id="literature-feed" aria-live="polite">
+      <article class="note-empty"><strong>First note coming soon.</strong><p>Interesting literature findings and research questions will appear here.</p></article>
+     </div>
+     <div class="community-panel" id="community-discussion">
+      <div class="eyebrow">Community discussion</div>
+      <h3>What do you think?</h3>
+      <p>Share a thoughtful question, correction or alternative interpretation. Please keep discussions respectful and evidence-based.</p>
+      <div id="giscus_thread">
+       <p class="integration-note"><strong>Discussion comments are not connected yet.</strong> To enable public comments, configure the Giscus settings in the website setup guide. Giscus uses GitHub Discussions, so visitors can comment after signing in with GitHub.</p>
+      </div>
+     </div>
+    </div>
+   </section>
+
    <section class="section contact" id="contact">
     <div class="wrap reveal">
      <div class="eyebrow">
@@ -897,6 +954,26 @@ body.editing {padding-right:380px}
      <p>
       Open to academic discussion, professional networking and potential research collaborations.
      </p>
+
+     <div class="message-panel">
+      <strong>Send me a message</strong>
+      <p>For research discussions, questions about a literature note, collaboration ideas or professional enquiries.</p>
+      <form id="contact-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+       <label for="visitor-name">Your name</label>
+       <input id="visitor-name" name="name" type="text" autocomplete="name" required placeholder="Your name">
+       <label for="visitor-email">Your email</label>
+       <input id="visitor-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+       <label for="visitor-topic">Topic</label>
+       <select id="visitor-topic" name="topic">
+        <option>Literature discussion</option><option>Research collaboration</option><option>Question about my work</option><option>Other</option>
+       </select>
+       <label for="visitor-message">Message</label>
+       <textarea id="visitor-message" name="message" rows="5" required placeholder="Write your message..."></textarea>
+       <button class="btn primary" type="submit">Send message ↗</button>
+       <p class="form-help" id="contact-form-help">The form becomes active after you add your Formspree form ID in the setup guide.</p>
+      </form>
+     </div>
+
      <div class="panel">
       <strong>
        Professional profiles
@@ -945,6 +1022,24 @@ body.editing {padding-right:380px}
    <label for="link-control">Link address</label><input id="link-control" type="url" placeholder="Select a page link first">
    <button id="apply-link" type="button">Update selected link</button>
    <p>Click a link on the page to select it. Contact placeholders can be turned into links by clicking their text.</p>
+
+   <div class="editor-divider"></div>
+   <h3>Publish a literature note</h3>
+   <p>Create a short public post while reading a paper. Notes are saved in this browser and included when you export the updated website.</p>
+   <label for="note-title">Note title</label>
+   <input id="note-title" type="text" maxlength="120" placeholder="e.g. A surprising switching mechanism">
+   <label for="note-topic">Topic / tags</label>
+   <input id="note-topic" type="text" maxlength="100" placeholder="Memristors, 2D materials, neuromorphic">
+   <label for="note-summary">Your observation or question</label>
+   <textarea id="note-summary" rows="5" maxlength="2500" placeholder="What did you find interesting? What evidence supports it? What question would you like to discuss?"></textarea>
+   <label for="note-reference">Paper DOI or reference URL (optional)</label>
+   <input id="note-reference" type="url" placeholder="https://doi.org/...">
+   <button id="add-note" type="button">Add note to website</button>
+   <button id="export-notes" type="button">Export notes backup (JSON)</button>
+   <div class="editor-divider"></div>
+   <h3>Online community setup</h3>
+   <p>Use the setup guide included with this file to activate public comments and the message form. Do not put private credentials or API keys in this HTML file.</p>
+
    <button id="download-page" class="download" type="button">Download updated HTML</button><button id="close-editor" type="button">Close editor</button>
    <p id="editor-status" role="status" aria-live="polite">Photo added. Download the HTML to keep it.</p>
   </aside>
@@ -1033,6 +1128,9 @@ document.getElementById('apply-link').onclick=()=>{
 document.addEventListener('paste',e=>{if(document.body.classList.contains('editing')&&e.target.closest('[contenteditable]')){e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}});
 document.getElementById('download-page').onclick=()=>{
  const copy=document.documentElement.cloneNode(true);
+ const embeddedData=copy.querySelector('#embedded-literature-data');
+ const pageScript=copy.querySelector('script');
+ if(embeddedData && pageScript) pageScript.parentNode.insertBefore(embeddedData,pageScript);
  normalizeSectionLinks(copy);
  copy.querySelector('body').classList.remove('editing');copy.querySelector('#page-editor').hidden=true;
  copy.querySelectorAll('[contenteditable]').forEach(el=>el.removeAttribute('contenteditable'));
@@ -1041,6 +1139,90 @@ document.getElementById('download-page').onclick=()=>{
  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
  status.textContent='Downloaded index.html. Replace the file on your hosting to publish the changes.';
 };
+
+  
+// Literature notes: local browser draft store. Export the HTML to publish updates on GitHub Pages.
+const NOTE_STORAGE_KEY = 'rejaul-literature-notes-v1';
+let literatureNotes = [];
+try { literatureNotes = JSON.parse(localStorage.getItem(NOTE_STORAGE_KEY) || '[]'); } catch(e) { literatureNotes = []; }
+
+function renderLiteratureNotes() {
+ const feed = document.getElementById('literature-feed');
+ if (!feed) return;
+ feed.innerHTML = '';
+ const count = document.getElementById('notes-count');
+ if (count) count.textContent = `${literatureNotes.length} ${literatureNotes.length === 1 ? 'note' : 'notes'}`;
+ if (!literatureNotes.length) {
+  feed.innerHTML = '<article class="note-empty"><strong>First note coming soon.</strong><p>Interesting literature findings and research questions will appear here.</p></article>';
+  return;
+ }
+ literatureNotes.forEach(note => {
+  const card = document.createElement('article');
+  card.className = 'note-card';
+  const tag = document.createElement('div'); tag.className = 'note-tags'; tag.textContent = note.topic || 'Literature note';
+  const title = document.createElement('h3'); title.textContent = note.title;
+  const date = document.createElement('div'); date.className = 'note-date'; date.textContent = note.date || '';
+  const body = document.createElement('p'); body.textContent = note.summary;
+  card.append(tag,title,date,body);
+  if (note.reference) {
+   const link = document.createElement('a'); link.className = 'note-reference'; link.href = note.reference;
+   link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'Read paper / reference ↗'; card.append(link);
+  }
+  feed.append(card);
+ });
+}
+renderLiteratureNotes();
+
+const addNoteButton = document.getElementById('add-note');
+if (addNoteButton) addNoteButton.addEventListener('click', () => {
+ const title = document.getElementById('note-title').value.trim();
+ const topic = document.getElementById('note-topic').value.trim();
+ const summary = document.getElementById('note-summary').value.trim();
+ const reference = document.getElementById('note-reference').value.trim();
+ if (!title || !summary) { status.textContent = 'Please add a title and your observation.'; return; }
+ if (reference && !/^https:\/\//i.test(reference)) { status.textContent = 'Use an https:// URL for the reference.'; return; }
+ literatureNotes.unshift({title,topic,summary,reference,date:new Date().toLocaleDateString()});
+ localStorage.setItem(NOTE_STORAGE_KEY, JSON.stringify(literatureNotes));
+ renderLiteratureNotes();
+ ['note-title','note-topic','note-summary','note-reference'].forEach(id => document.getElementById(id).value = '');
+ status.textContent = 'Note added to this browser. Download the updated HTML to publish it for everyone.';
+});
+const exportNotesButton = document.getElementById('export-notes');
+if (exportNotesButton) exportNotesButton.addEventListener('click', () => {
+ const blob = new Blob([JSON.stringify(literatureNotes,null,2)],{type:'application/json'});
+ const url = URL.createObjectURL(blob); const a = document.createElement('a');
+ a.href=url; a.download='literature-notes-backup.json'; a.click(); URL.revokeObjectURL(url);
+ status.textContent = 'Notes backup downloaded.';
+});
+
+// When exported, include the current notes in the generated HTML so visitors can see them.
+const originalDownloadPage = document.getElementById('download-page');
+if (originalDownloadPage) {
+ originalDownloadPage.addEventListener('click', () => {
+  const existing = document.getElementById('embedded-literature-data');
+  if (existing) existing.remove();
+  const data = document.createElement('script');
+  data.id = 'embedded-literature-data';
+  data.type = 'application/json';
+  data.textContent = JSON.stringify(literatureNotes).replace(/</g,'\\u003c');
+  document.body.appendChild(data);
+  // The original download handler runs on the same click. The embedded data is copied into its clone.
+ }, true);
+}
+
+// Load notes embedded in a published export; the embedded version takes precedence over local drafts.
+const embeddedNotes = document.getElementById('embedded-literature-data');
+if (embeddedNotes) {
+ try { literatureNotes = JSON.parse(embeddedNotes.textContent || '[]'); renderLiteratureNotes(); } catch(e) {}
+}
+
+// Explain that Formspree must be configured before accepting submissions.
+const contactForm = document.getElementById('contact-form');
+if (contactForm && contactForm.action.includes('YOUR_FORM_ID')) {
+ const help = document.getElementById('contact-form-help');
+ if (help) help.textContent = 'Setup required: replace YOUR_FORM_ID with your Formspree form ID. Until then, messages cannot be delivered.';
+ contactForm.addEventListener('submit', e => { e.preventDefault(); alert('The contact form is not connected yet. Please configure its Formspree form ID first.'); });
+}
 
   </script>
  
