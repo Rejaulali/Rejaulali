@@ -583,7 +583,15 @@ body.editing .literature {outline:1px dashed transparent}
 @media(max-width:700px){.notes-grid{grid-template-columns:1fr}.notes-toolbar{align-items:flex-start;flex-direction:column}}
 
   </style>
- <style></style></head>
+ <style>
+  .format-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:9px 0}
+  .format-toolbar button{min-width:36px;padding:7px 9px;border:1px solid #cbd5d2;border-radius:7px;background:#fff;color:#172321;cursor:pointer;font:inherit}
+  .format-toolbar button:hover{background:#eaf4f2}
+  .format-toolbar input[type=color]{width:38px;height:34px;padding:2px;border:1px solid #cbd5d2;border-radius:7px;background:#fff;cursor:pointer}
+  .format-color-label{font-size:12px;font-weight:600;margin:0 0 0 4px}
+  .format-help{font-size:12px;line-height:1.5;color:#60716d}
+
+</style></head>
  <body class="" data-new-gr-c-s-check-loaded="14.1355.0" data-gr-ext-installed="" data-new-gr-c-s-loaded="14.1355.0">
   <div class="progress" id="progress" style="width: 0%;">
   </div>
@@ -1014,6 +1022,23 @@ body.editing .literature {outline:1px dashed transparent}
    <label for="space-control">Section spacing</label><input id="space-control" type="range" min="48" max="140" value="96">
    <label for="radius-control">Card roundness</label><input id="radius-control" type="range" min="0" max="32" value="14">
    <label for="font-control">Font</label><select id="font-control"><option value="Inter,&quot;Segoe UI&quot;,Arial,sans-serif">Modern sans serif</option><option value="Georgia,&quot;Times New Roman&quot;,serif">Classic serif</option><option value="Arial,Helvetica,sans-serif">Simple sans serif</option></select>
+
+   <div class="editor-divider"></div>
+   <h3>Text formatting</h3>
+   <p>Select text inside an editable page item, then use these controls.</p>
+   <div id="text-format-toolbar" class="format-toolbar" role="toolbar" aria-label="Text formatting">
+    <button type="button" data-format="bold" title="Bold"><strong>B</strong></button>
+    <button type="button" data-format="italic" title="Italic"><em>I</em></button>
+    <button type="button" data-format="underline" title="Underline"><u>U</u></button>
+    <button type="button" data-format="strikeThrough" title="Strikethrough"><s>S</s></button>
+    <label class="format-color-label" for="text-color-control">Text color</label>
+    <input id="text-color-control" type="color" value="#172321" title="Selected text color">
+    <label class="format-color-label" for="text-highlight-control">Highlight</label>
+    <input id="text-highlight-control" type="color" value="#fff2a8" title="Selected text highlight">
+    <button type="button" id="clear-formatting" title="Clear formatting">Clear</button>
+   </div>
+   <p class="format-help">Formatting applies to the selected words. If nothing is selected, choose text on the page first.</p>
+
    <label for="link-control">Link address</label><input id="link-control" type="url" placeholder="Select a page link first">
    <button id="apply-link" type="button">Update selected link</button>
    <p>Click a link on the page to select it. Contact placeholders can be turned into links by clicking their text.</p>
@@ -1077,6 +1102,68 @@ update();
 const editor=document.getElementById('page-editor');
 const status=document.getElementById('editor-status');
 const editableSelector='main h1,main h2,main h3,main p,main strong,main small,main .eyebrow,main figcaption,main .contact-links span,main .contact-links a,main .hero-actions a,main summary';
+
+// Rich-text formatting controls for selected text in editable page elements.
+let savedFormatRange = null;
+function selectionIsInEditablePage() {
+ const sel = window.getSelection();
+ if (!sel || !sel.rangeCount) return false;
+ const node = sel.anchorNode;
+ const el = node && (node.nodeType === 1 ? node : node.parentElement);
+ return !!(el && el.closest && el.closest('main [contenteditable="true"]'));
+}
+function rememberFormatSelection() {
+ const sel = window.getSelection();
+ if (selectionIsInEditablePage() && sel.rangeCount) savedFormatRange = sel.getRangeAt(0).cloneRange();
+}
+function restoreFormatSelection() {
+ if (!savedFormatRange) return false;
+ const sel = window.getSelection();
+ sel.removeAllRanges();
+ sel.addRange(savedFormatRange);
+ return selectionIsInEditablePage();
+}
+const formatToolbar = document.getElementById('text-format-toolbar');
+if (formatToolbar) {
+ formatToolbar.addEventListener('mousedown', e => {
+  if (e.target.closest('button') || e.target.matches('input')) e.preventDefault();
+  rememberFormatSelection();
+ });
+ formatToolbar.querySelectorAll('[data-format]').forEach(btn => {
+  btn.addEventListener('click', () => {
+   if (!restoreFormatSelection()) { status.textContent = 'Select text inside an editable page item first.'; return; }
+   document.execCommand(btn.dataset.format, false, null);
+   rememberFormatSelection();
+   status.textContent = btn.dataset.format + ' formatting applied. Download the HTML to keep it.';
+  });
+ });
+ const textColor = document.getElementById('text-color-control');
+ textColor.addEventListener('input', () => {
+  if (!restoreFormatSelection()) { status.textContent = 'Select text inside an editable page item first.'; return; }
+  document.execCommand('foreColor', false, textColor.value);
+  rememberFormatSelection();
+  status.textContent = 'Text color applied. Download the HTML to keep it.';
+ });
+ const highlight = document.getElementById('text-highlight-control');
+ highlight.addEventListener('input', () => {
+  if (!restoreFormatSelection()) { status.textContent = 'Select text inside an editable page item first.'; return; }
+  const ok = document.execCommand('hiliteColor', false, highlight.value);
+  if (!ok) document.execCommand('backColor', false, highlight.value);
+  rememberFormatSelection();
+  status.textContent = 'Highlight applied. Download the HTML to keep it.';
+ });
+ document.getElementById('clear-formatting').addEventListener('click', () => {
+  if (!restoreFormatSelection()) { status.textContent = 'Select text inside an editable page item first.'; return; }
+  ['bold','italic','underline','strikeThrough'].forEach(cmd => document.execCommand(cmd, false, null));
+  document.execCommand('removeFormat', false, null);
+  rememberFormatSelection();
+  status.textContent = 'Formatting cleared from the selection. Download the HTML to keep it.';
+ });
+ document.addEventListener('selectionchange', () => {
+  if (selectionIsInEditablePage()) rememberFormatSelection();
+ });
+}
+
 let selectedLink=null;
 function setEditing(on) {
  editor.hidden=!on;document.body.classList.toggle('editing',on);
