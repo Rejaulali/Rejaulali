@@ -668,7 +668,7 @@ body.editing .literature {outline:1px dashed transparent}
       <figure class="profile-card reveal visible">
        <div class="portrait-frame">
         <span class="portrait-initials" aria-hidden="true">RA</span>
-        <img id="profile-photo" data-image-slot="profile" alt="Portrait of Rejaul Ali" onerror="this.hidden=true" width="280" height="280" decoding="async" src="assets/profile/IMG-20261121-WA0055-2-.jpg" style="display: block;">
+        <img id="profile-photo" data-image-slot="profile" alt="Portrait of Rejaul Ali" onerror="this.hidden=true;this.dataset.loadError='true'" width="280" height="280" decoding="async" src="assets/profile/IMG-20261121-WA0055-2-.jpg" style="display: block;">
        </div>
        <figcaption spellcheck="false">Rejaul Ali<span>PhD Research Scholar · BITS Pilani</span></figcaption>
       </figure>
@@ -730,7 +730,7 @@ body.editing .literature {outline:1px dashed transparent}
      </div>
      <div class="grid">
       <article class="card reveal visible">
-       <img class="section-photo" data-image-slot="research-1" alt="Research project 1" onerror="this.hidden=true" src="assets/research/strain-mediated-MoSe2-growth.PNG">
+       <img class="section-photo" data-image-slot="research-1" alt="Research project 1" onerror="this.hidden=true;this.dataset.loadError='true'" src="assets/research/strain-mediated-MoSe2-growth.PNG">
        <small>
         PROJECT 01
        </small>
@@ -744,7 +744,7 @@ body.editing .literature {outline:1px dashed transparent}
        </details>
       </article>
       <article class="card reveal visible">
-       <img class="section-photo" data-image-slot="research-2" alt="Research project 2" onerror="this.hidden=true" src="assets/research/2D-material-sensor-book-chapter.PNG">
+       <img class="section-photo" data-image-slot="research-2" alt="Research project 2" onerror="this.hidden=true;this.dataset.loadError='true'" src="assets/research/2D-material-sensor-book-chapter.PNG">
        <small>
         PROJECT 02
        </small>
@@ -758,7 +758,7 @@ body.editing .literature {outline:1px dashed transparent}
        </details>
       </article>
       <article class="card reveal visible">
-       <img class="section-photo" data-image-slot="research-3" alt="Research project 3" onerror="this.hidden=true" src="assets/research/Iop-review.PNG">
+       <img class="section-photo" data-image-slot="research-3" alt="Research project 3" onerror="this.hidden=true;this.dataset.loadError='true'" src="assets/research/Iop-review.PNG">
        <small>
         PROJECT 03
        </small>
@@ -784,7 +784,7 @@ body.editing .literature {outline:1px dashed transparent}
        Publications
       </h2>
       <div class="panel">
-       <img class="section-photo" data-image-slot="publications" alt="Publication or journal cover" hidden="" onerror="this.hidden=true">
+       <img class="section-photo" data-image-slot="publications" alt="Publication or journal cover" hidden="" onerror="this.hidden=true;this.dataset.loadError='true'">
        <strong>
         Publication list
        </strong>
@@ -826,7 +826,7 @@ body.editing .literature {outline:1px dashed transparent}
       <article class="card gallery-card reveal visible" data-category="research">
        <div class="gallery-art">
         <span class="gallery-placeholder">IMAGE TO BE ADDED</span>
-        <img class="gallery-photo" data-image-slot="gallery-research" alt="Research figures" hidden="" onerror="this.hidden=true">
+        <img class="gallery-photo" data-image-slot="gallery-research" alt="Research figures" hidden="" onerror="this.hidden=true;this.dataset.loadError='true'">
        </div>
        <div class="copy">
         <strong>
@@ -840,7 +840,7 @@ body.editing .literature {outline:1px dashed transparent}
       <article class="card gallery-card reveal visible" data-category="lab">
        <div class="gallery-art">
         <span class="gallery-placeholder">IMAGE TO BE ADDED</span>
-        <img class="gallery-photo" data-image-slot="gallery-laboratory" alt="Laboratory" hidden="" onerror="this.hidden=true">
+        <img class="gallery-photo" data-image-slot="gallery-laboratory" alt="Laboratory" hidden="" onerror="this.hidden=true;this.dataset.loadError='true'">
        </div>
        <div class="copy">
         <strong>
@@ -854,7 +854,7 @@ body.editing .literature {outline:1px dashed transparent}
       <article class="card gallery-card reveal visible" data-category="events">
        <div class="gallery-art">
         <span class="gallery-placeholder">IMAGE TO BE ADDED</span>
-        <img class="gallery-photo" data-image-slot="gallery-events" alt="Academic events" hidden="" onerror="this.hidden=true">
+        <img class="gallery-photo" data-image-slot="gallery-events" alt="Academic events" hidden="" onerror="this.hidden=true;this.dataset.loadError='true'">
        </div>
        <div class="copy">
         <strong>
@@ -1047,6 +1047,7 @@ body.editing .literature {outline:1px dashed transparent}
   <option value="gallery-events">Gallery: events — assets/gallery/events/</option>
  </select>
  <label for="section-image-file">Choose image (JPG, PNG or WebP)</label>
+  <input id="section-image-file" type="file" accept="image/jpeg,image/png,image/webp">
  
  <label for="section-image-filename">File name to use in GitHub</label>
  <input id="section-image-filename" type="text" value="photo.jpg" placeholder="e.g. device-micrograph.png">
@@ -1213,13 +1214,15 @@ function safeImageFilename(value){
  return cleaned && /\.(jpe?g|png|webp)$/i.test(cleaned) ? cleaned : (cleaned||'photo')+'.jpg';
 }
 function imageTargetElement(key){return document.querySelector('[data-image-slot="'+key+'"]')}
-document.getElementById('section-image-file').addEventListener('change',e=>{
+const sectionImageInput = document.getElementById('section-image-file');
+if(sectionImageInput) sectionImageInput.addEventListener('change',e=>{
  chosenSectionImage=e.target.files&&e.target.files[0]||null;
  if(!chosenSectionImage)return;
  if(!['image/jpeg','image/png','image/webp'].includes(chosenSectionImage.type)){status.textContent='Choose a JPG, PNG or WebP image.';e.target.value='';chosenSectionImage=null;return}
  if(chosenSectionImage.size>12*1024*1024){status.textContent='Choose an image smaller than 12 MB.';e.target.value='';chosenSectionImage=null;return}
  const name=chosenSectionImage.name.replace(/[^a-zA-Z0-9._-]+/g,'-');
  document.getElementById('section-image-filename').value=name;
+ status.textContent='Selected '+name+'. Now click “Preview and set image path”.';
 });
 document.getElementById('apply-section-image').onclick=()=>{
  const key=document.getElementById('image-target').value;
